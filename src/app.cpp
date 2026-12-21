@@ -2,6 +2,7 @@
 #include "SDL.h"
 #include "SDL_video.h"
 #include "SDL_render.h"
+#include "listeners.h"
 #include <iostream>
 
 SDL_Window* window=NULL;
@@ -24,12 +25,20 @@ void tRun(){
                 case SDL_QUIT:
                     running=false;
                     break;
+                case SDL_KEYUP:
+                case SDL_KEYDOWN:
+                    tKReg(e.key);
+                    break;
             }
         }
 
+        if (tKIsDo(SDLK_ESCAPE)){
+            running = false;
+        }
         SDL_RenderClear(renderer);
         SDL_RenderPresent(renderer);
 
+        tKU();
         SDL_Delay(16);
     }
 }
