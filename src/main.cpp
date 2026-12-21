@@ -1,5 +1,6 @@
-#include <iostream>
+#include "app.h"
 
 int main(){
-    std::cout << "Hello World\n";
+    tRun();
+    tQuit();
 }
