@@ -2,6 +2,7 @@
 #include "SDL.h"
 #include "SDL_video.h"
 #include "SDL_render.h"
+#include "api.h"
 #include "listeners.h"
 #include <iostream>
 
@@ -17,6 +18,7 @@ void tRun(){
 
     SDL_Event e;
     bool running=true;
+    tImage img(255,0,0);
 
     SDL_ShowWindow(window);
     while (running){
@@ -46,6 +48,7 @@ void tRun(){
             running = false;
         }
         SDL_RenderClear(renderer);
+        img.draw();
         SDL_RenderPresent(renderer);
 
         tKU();
