@@ -29,16 +29,27 @@ void tRun(){
                 case SDL_KEYDOWN:
                     tKReg(e.key);
                     break;
+                case SDL_MOUSEMOTION:
+                    tMReg(e.motion);
+                    break;
+                case SDL_MOUSEWHEEL:
+                    tMReg(e.wheel);
+                    break;
+                case SDL_MOUSEBUTTONUP:
+                case SDL_MOUSEBUTTONDOWN:
+                    tMReg(e.button);
+                    break;
             }
         }
 
-        if (tKIsDo(SDLK_ESCAPE)){
+        if (tKIsPr(SDLK_ESCAPE)){
             running = false;
         }
         SDL_RenderClear(renderer);
         SDL_RenderPresent(renderer);
 
         tKU();
+        tMU();
         SDL_Delay(16);
     }
 }
