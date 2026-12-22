@@ -101,3 +101,39 @@ void tFont::set(TTF_Font* fo){
 std::shared_ptr<TTF_Font> tFont::get(){
     return ptr;
 }
+
+tText::tText(){
+
+}
+tText::tText(tFont& f,const char* te){
+    set(f,te);
+}
+void tText::set(tFont& f,const char* te){
+    if (!f.get().get()){
+        std::cerr << "Invalid Font\n";
+        return;
+    }
+    if (std::string(te).empty()){
+        std::cerr << "Text cant be empty\n";
+        return;
+    }
+    auto t = TTF_RenderUTF8_Blended(f.get().get(), te, {255,255,255,255});
+    if (!t){
+        std::cerr << TTF_GetError() << "\n";
+        return;
+    }
+    auto tex = SDL_CreateTextureFromSurface(tGetRenderer(), t);
+    if (!tex){
+        std::cerr << SDL_GetError() << "\n";
+        return;
+    }
+    i.set(tex);
+    r=i.r;
+}
+void tText::draw(){
+    i.r=r;
+    i.draw();
+}
+std::string tText::get(){
+    return text;
+}

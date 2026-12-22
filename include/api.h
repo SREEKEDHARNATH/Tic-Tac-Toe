@@ -30,3 +30,15 @@ class tFont{
         void set(TTF_Font* fo);
         std::shared_ptr<TTF_Font> get();
 };
+
+class tText{
+    std::string text;
+    tImage i;
+    public:
+        SDL_Rect r={0,0,0,0};
+        tText();
+        tText(tFont& f,const char* te);
+        void set(tFont& f,const char* te);
+        void draw();
+        std::string get();
+};

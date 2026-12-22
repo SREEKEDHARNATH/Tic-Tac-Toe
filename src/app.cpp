@@ -22,6 +22,7 @@ void tRun(){
     bool running=true;
     tImage img(255,0,0);
     tFont f("assets/font.ttf");
+    tText text(f,"Hello World");
 
     SDL_ShowWindow(window);
     while (running){
@@ -52,6 +53,7 @@ void tRun(){
         }
         SDL_RenderClear(renderer);
         img.draw();
+        text.draw();
         SDL_RenderPresent(renderer);
 
         tKU();
