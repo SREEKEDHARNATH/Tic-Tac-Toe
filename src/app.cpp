@@ -25,9 +25,10 @@ class game{
     tText turn;
 
     const int val=0;
-    const int xval=1;
-    const int oval=-1;
+    const int vval=1;
 
+    int counter[8];
+    
     public:
         game(tFont& f){
             img.set(74, 7, 66);
@@ -54,6 +55,10 @@ class game{
             
             pl2.r.y=50;
             turn.r.y=100;        
+
+            for (auto& c : counter){
+                c = 0;
+            }
         }
         void update(tFont& f){
             auto mouse=tMGetRect();
@@ -67,7 +72,7 @@ class game{
                             x[xi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
                             xi++;
 
-                            grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=xval;
+                            grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
                             modex = !modex;
                             
                             if (xi == 5){
@@ -75,6 +80,33 @@ class game{
                             }
                             else {
                                 turn.set(f,"Turn:- O",{0,0,255,255});
+                            }
+                            auto mx=mouse.x/(w+gap);
+                            auto my=mouse.y/(w+gap);
+                            
+                            if ((mx+my) == 2){
+                                counter[0]+=vval;
+                            }
+                            if (my == 2){
+                                counter[1]+=vval;
+                            }
+                            if (my == 1){
+                                counter[2]+=vval;
+                            }
+                            if (my == 0){
+                                counter[3]+=vval;
+                            }
+                            if (mx == my){
+                                counter[4]+=vval;
+                            }
+                            if (mx == 0){
+                                counter[5]+=vval;
+                            }
+                            if (mx == 1){
+                                counter[6]+=vval;
+                            }
+                            if (mx == 2){
+                                counter[7]+=vval;
                             }
                         }
                     }
@@ -85,15 +117,55 @@ class game{
                             o[oi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
                             oi++;
                             
-                            grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=oval;
+                            grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
                             modex = !modex;
                             turn.set(f,"Turn:- X",{255,0,0,255});
+
+                            auto mx=mouse.x/(w+gap);
+                            auto my=mouse.y/(w+gap);
+                            
+                            if ((mx+my) == 2){
+                                counter[0]-=vval;
+                            }
+                            if (my == 2){
+                                counter[1]-=vval;
+                            }
+                            if (my == 1){
+                                counter[2]-=vval;
+                            }
+                            if (my == 0){
+                                counter[3]-=vval;
+                            }
+                            if (mx == my){
+                                counter[4]-=vval;
+                            }
+                            if (mx == 0){
+                                counter[5]-=vval;
+                            }
+                            if (mx == 1){
+                                counter[6]-=vval;
+                            }
+                            if (mx == 2){
+                                counter[7]-=vval;
+                            }
                         }
                     }
                 }
             }
         }
         void draw(){
+            if (tKIsPr(SDLK_p)){
+                for (auto& c : counter){
+                    if (c == 3){
+                        std::cout << "X won\n";
+                        break;
+                    }
+                    else if (c == -3){
+                        std::cout << "O won\n";
+                        break;
+                    }
+                }
+            }
             for (int i=1;i<=2;i++){
                 img.r.h=4;
                 img.r.y=i*(w+gap);
