@@ -38,8 +38,8 @@ class tText{
     public:
         SDL_Rect r={0,0,0,0};
         tText();
-        tText(tFont& f,const char* te);
-        void set(tFont& f,const char* te);
+        tText(tFont& f,const char* te,SDL_Color color={255,255,255,255});
+        void set(tFont& f,const char* te,SDL_Color color={255,255,255,255});
         void draw();
         std::string get();
 };

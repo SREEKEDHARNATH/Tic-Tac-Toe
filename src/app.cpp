@@ -12,6 +12,121 @@
 SDL_Window* window=NULL;
 SDL_Renderer* renderer=NULL;
 
+class game{
+    tImage img;
+    tImage x[5];
+    tImage o[4];
+    int w=64,gap=24;
+    int xi=0,oi=0;
+    bool modex=true;
+    int grid[3][3];
+    tText pl1;
+    tText pl2;
+    tText turn;
+
+    const int val=0;
+    const int xval=1;
+    const int oval=-1;
+
+    public:
+        game(tFont& f){
+            img.set(74, 7, 66);
+            for (int i=0;i<5;i++){
+                x[i].set("assets/red-x.png",false);
+            }
+            
+            for (int i=0;i<4;i++){
+                o[i].set("assets/blue-circle.png",false);
+            }
+            
+            for (auto& g : grid){
+                for (auto& gg : g){
+                    gg=val;
+                }
+            }
+            pl1.set(f,"Player1 = X",{255,0,0,255});
+            pl2.set(f,"Player2 = O",{0,0,255,255});
+            turn.set(f,"Turn:- X",{255,0,0,255});
+            
+            pl1.r.x=3*(w+gap)+50;
+            pl2.r.x=3*(w+gap)+50;
+            turn.r.x=3*(w+gap)+50;
+            
+            pl2.r.y=50;
+            turn.r.y=100;        
+        }
+        void update(tFont& f){
+            auto mouse=tMGetRect();
+
+            if (mouse.x < 3*(w+gap) && mouse.y < 3*(w+gap)){
+                if (tMIsPr(1)){
+                    if (modex && xi < 5){
+                        if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                            x[xi].autoset();
+                            x[xi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                            x[xi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
+                            xi++;
+
+                            grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=xval;
+                            modex = !modex;
+                            
+                            if (xi == 5){
+                                turn.set(f,"Turn:- ");
+                            }
+                            else {
+                                turn.set(f,"Turn:- O",{0,0,255,255});
+                            }
+                        }
+                    }
+                    else if (oi < 4){
+                        if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                            o[oi].autoset();
+                            o[oi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                            o[oi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
+                            oi++;
+                            
+                            grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=oval;
+                            modex = !modex;
+                            turn.set(f,"Turn:- X",{255,0,0,255});
+                        }
+                    }
+                }
+            }
+        }
+        void draw(){
+            for (int i=1;i<=2;i++){
+                img.r.h=4;
+                img.r.y=i*(w+gap);
+                img.r.w=(3*(w+gap));
+                img.draw();
+            }
+            img.r.y=0;
+
+            for (int i=1;i<=2;i++){
+                img.r.w=4;
+                img.r.x=i*(w+gap);
+                img.r.h=(3*(w+gap));
+                img.draw();
+            }
+            img.r.x=0;
+            
+            for (auto& xo : x){
+                if (!(xo.r.w == 0)){
+                    xo.draw();
+                }
+            }
+            
+            for (auto& oo : o){
+                if (!(oo.r.w == 0)){
+                    oo.draw();
+                }
+            }
+            
+            pl1.draw();
+            pl2.draw();
+            turn.draw();
+        }
+};
 bool tInit();
 void tRun(){
     if (!tInit()){
@@ -21,17 +136,8 @@ void tRun(){
 
     SDL_Event e;
     bool running=true;
-    tImage img(74, 7, 66);
-    tImage x[5];
-    for (int i=0;i<5;i++){
-        x[i].set("assets/red-x.png",false);
-    }
-    tImage o[4];
-    for (int i=0;i<4;i++){
-        o[i].set("assets/blue-circle.png",false);
-    }
     tFont f("assets/font.ttf");
-    int w=64,gap=24;
+    game TicTacToe(f);
 
     SDL_ShowWindow(window);
     while (running){
@@ -56,43 +162,13 @@ void tRun(){
                     break;
             }
         }
-        auto mouse=tMGetRect();
-
         if (tKIsPr(SDLK_ESCAPE)){
             running = false;
         }
-        if (mouse.x < 3*(w+gap) && mouse.y < 3*(w+gap)){
-            if (tMIsPr(1)){
-                x[0].autoset();
-                x[0].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
-                x[0].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;        
-            }
-        }
+        TicTacToe.update(f);
+
         SDL_RenderClear(renderer);
-        img.r.x=0;
-        for (int i=1;i<=2;i++){
-            img.r.h=4;
-            img.r.y=i*(w+gap);
-            img.r.w=(3*(w+gap));
-            img.draw();
-        }
-        img.r.y=0;
-        for (int i=1;i<=2;i++){
-            img.r.w=4;
-            img.r.x=i*(w+gap);
-            img.r.h=(3*(w+gap));
-            img.draw();
-        }
-        for (int i=0;i<5;i++){
-            if (!(x[i].r.w == 0)){
-                x[i].draw();
-            }
-        }
-        for (int i=0;i<4;i++){
-            if (!(o[i].r.w == 0)){
-                o[i].draw();
-            }
-        }
+        TicTacToe.draw();
         SDL_RenderPresent(renderer);
 
         tKU();

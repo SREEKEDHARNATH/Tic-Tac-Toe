@@ -106,10 +106,10 @@ std::shared_ptr<TTF_Font> tFont::get(){
 tText::tText(){
 
 }
-tText::tText(tFont& f,const char* te){
-    set(f,te);
+tText::tText(tFont& f,const char* te,SDL_Color color){
+    set(f,te,color);
 }
-void tText::set(tFont& f,const char* te){
+void tText::set(tFont& f,const char* te,SDL_Color color){
     if (!f.get().get()){
         std::cerr << "Invalid Font\n";
         return;
@@ -118,7 +118,7 @@ void tText::set(tFont& f,const char* te){
         std::cerr << "Text cant be empty\n";
         return;
     }
-    auto t = TTF_RenderUTF8_Blended(f.get().get(), te, {255,255,255,255});
+    auto t = TTF_RenderUTF8_Blended(f.get().get(), te,color);
     if (!t){
         std::cerr << TTF_GetError() << "\n";
         return;
