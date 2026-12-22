@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SDL_mixer.h"
 #include "SDL_rect.h"
 #include "SDL_render.h"
 #include <memory>
@@ -41,4 +42,33 @@ class tText{
         void set(tFont& f,const char* te);
         void draw();
         std::string get();
+};
+
+class tSound{
+    std::shared_ptr<Mix_Chunk> ptr;
+    int vol=100;
+    public:
+        tSound();
+        tSound(const char* name);
+        void set(const char* name);
+        void play();
+        void setVol(int v);
+        int getVol();
+        std::shared_ptr<Mix_Chunk> get();
+};
+
+class tMusic{
+    std::shared_ptr<Mix_Music> ptr;
+    int vol=100;
+    public:
+        tMusic();
+        tMusic(const char* name);
+        void set(const char* name);
+        void play(bool loops=true);
+        void pause();
+        void resume();
+        void halt();
+        void setVol(int v);
+        int getVol();
+        std::shared_ptr<Mix_Music> get();
 };

@@ -1,4 +1,5 @@
 #include "api.h"
+#include "SDL_mixer.h"
 #include "SDL_pixels.h"
 #include "SDL_render.h"
 #include <iostream>
@@ -136,4 +137,89 @@ void tText::draw(){
 }
 std::string tText::get(){
     return text;
+}
+
+tSound::tSound(){
+
+}
+tSound::tSound(const char* name){
+    set(name);
+}
+void tSound::set(const char* name){
+    auto m = Mix_LoadWAV(name);
+    if (!m){
+        std::cerr << Mix_GetError() << "\n";
+        return;
+    }
+    ptr.reset(m,Mix_FreeChunk);
+}
+void tSound::play(){
+    if (get().get()){
+        Mix_PlayChannel(-1, get().get(),false);
+    }
+}
+void tSound::setVol(int v){
+    if (get().get()){
+        if (v >= 0 && v<= 100){
+            vol=v;
+            Mix_VolumeChunk(get().get(), vol);
+        }
+    }
+}
+int tSound::getVol(){
+    return vol;
+}
+std::shared_ptr<Mix_Chunk> tSound::get(){
+    return ptr;
+}
+
+tMusic::tMusic(){
+
+}
+tMusic::tMusic(const char* name){
+    set(name);
+}
+void tMusic::set(const char* name){
+    auto m = Mix_LoadMUS(name);
+    if (!m){
+        std::cerr << Mix_GetError() << "\n";
+        return;
+    }
+    ptr.reset(m, Mix_FreeMusic);
+}
+void tMusic::play(bool loops){
+    if (get().get()){
+        Mix_PlayMusic(get().get(), loops);
+    }
+}
+void tMusic::pause(){
+    if (get().get()){
+        if (!Mix_PausedMusic()){
+            Mix_PauseMusic();
+        }
+    }
+}
+void tMusic::resume(){
+    if (get().get()){
+        if (Mix_PausedMusic()){
+            Mix_ResumeMusic();
+        }
+    }
+}
+void tMusic::halt(){
+    if (get().get()){
+        Mix_HaltMusic();
+    }
+}
+void tMusic::setVol(int v){
+    if (v >= 0 && v <= 100){
+        vol=v;
+        Mix_VolumeMusic(vol);
+    }
+}
+int tMusic::getVol(){
+    return vol;
+}
+std::shared_ptr<Mix_Music> tMusic::get(){
+    return ptr;
 }

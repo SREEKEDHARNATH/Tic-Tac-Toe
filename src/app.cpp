@@ -2,6 +2,7 @@
 #include "SDL.h"
 #include "SDL_image.h"
 #include "SDL_ttf.h"
+#include "SDL_mixer.h"
 #include "SDL_video.h"
 #include "SDL_render.h"
 #include "api.h"
@@ -23,6 +24,8 @@ void tRun(){
     tImage img(255,0,0);
     tFont f("assets/font.ttf");
     tText text(f,"Hello World");
+    tMusic m("/home/sree/minecraft-songs/Favourite Songs/output.mp3");
+    m.play();
 
     SDL_ShowWindow(window);
     while (running){
@@ -64,6 +67,7 @@ void tRun(){
 
 bool tInit(){
     int img_flags=IMG_INIT_PNG | IMG_INIT_JPG;
+    int sound_flags=MIX_INIT_MP3;
     if (SDL_Init(SDL_INIT_EVERYTHING)){
         return false;
     }
@@ -71,6 +75,12 @@ bool tInit(){
         return false;
     }
     if (TTF_Init()){
+        return false;
+    }
+    if ((Mix_Init(sound_flags) & sound_flags) != sound_flags){
+        return false;
+    }
+    if (Mix_OpenAudio(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024)){
         return false;
     }
     if (!(window = SDL_CreateWindow("Tic Tac Toe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, tGetW(), tGetH(), SDL_WINDOW_HIDDEN))){
@@ -88,6 +98,8 @@ void tQuit(){
     if (window){
         SDL_DestroyWindow(window);
     }
+    Mix_CloseAudio();
+    Mix_Quit();
     TTF_Quit();
     IMG_Quit();
     SDL_Quit();
