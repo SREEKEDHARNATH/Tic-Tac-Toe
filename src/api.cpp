@@ -4,6 +4,7 @@
 #include <iostream>
 #include <memory>
 #include "SDL_image.h"
+#include "SDL_ttf.h"
 #include "app.h"
 
 tImage::tImage(){
@@ -72,5 +73,31 @@ void tImage::draw(){
     }
 }
 std::shared_ptr<SDL_Texture> tImage::get(){
+    return ptr;
+}
+
+tFont::tFont(){
+
+}
+tFont::tFont(const char* name, int ptSize){
+    set(name,ptSize);
+}
+tFont::tFont(TTF_Font* fo){
+    set(fo);
+}
+void tFont::set(const char* name, int ptSize){
+    auto f = TTF_OpenFont(name, ptSize);
+    if (!f){
+        std::cerr << TTF_GetError() << "\n";
+        return;
+    }
+    ptr.reset(f,TTF_CloseFont);
+}
+void tFont::set(TTF_Font* fo){
+    if (fo){
+        ptr.reset(fo,TTF_CloseFont);
+    }
+}
+std::shared_ptr<TTF_Font> tFont::get(){
     return ptr;
 }

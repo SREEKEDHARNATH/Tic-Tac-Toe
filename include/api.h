@@ -3,6 +3,7 @@
 #include "SDL_rect.h"
 #include "SDL_render.h"
 #include <memory>
+#include "SDL_ttf.h"
 class tImage{
     std::shared_ptr<SDL_Texture> ptr;
     public:
@@ -17,4 +18,15 @@ class tImage{
         void autoset();
         void draw();
         std::shared_ptr<SDL_Texture> get();
+};
+
+class tFont{
+    std::shared_ptr<TTF_Font> ptr;
+    public:
+        tFont();
+        tFont(const char* name, int ptSize=32);
+        tFont(TTF_Font* fo);
+        void set(const char* name, int ptSize=32);
+        void set(TTF_Font* fo);
+        std::shared_ptr<TTF_Font> get();
 };

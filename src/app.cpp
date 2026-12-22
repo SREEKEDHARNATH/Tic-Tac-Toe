@@ -1,5 +1,7 @@
 #include "app.h"
 #include "SDL.h"
+#include "SDL_image.h"
+#include "SDL_ttf.h"
 #include "SDL_video.h"
 #include "SDL_render.h"
 #include "api.h"
@@ -19,6 +21,7 @@ void tRun(){
     SDL_Event e;
     bool running=true;
     tImage img(255,0,0);
+    tFont f("assets/font.ttf");
 
     SDL_ShowWindow(window);
     while (running){
@@ -58,7 +61,14 @@ void tRun(){
 }
 
 bool tInit(){
+    int img_flags=IMG_INIT_PNG | IMG_INIT_JPG;
     if (SDL_Init(SDL_INIT_EVERYTHING)){
+        return false;
+    }
+    if ((IMG_Init(img_flags) & img_flags) != img_flags){
+        return false;
+    }
+    if (TTF_Init()){
         return false;
     }
     if (!(window = SDL_CreateWindow("Tic Tac Toe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, tGetW(), tGetH(), SDL_WINDOW_HIDDEN))){
@@ -76,6 +86,8 @@ void tQuit(){
     if (window){
         SDL_DestroyWindow(window);
     }
+    TTF_Quit();
+    IMG_Quit();
     SDL_Quit();
 }
 SDL_Window* tGetWindow(){
