@@ -19,3 +19,4 @@ int tMGetY();
 float tMGetScrlx();
 float tMGetScrly();
 void tMU();
+SDL_Rect tMGetRect();

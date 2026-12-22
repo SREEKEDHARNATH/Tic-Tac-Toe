@@ -21,9 +21,17 @@ void tRun(){
 
     SDL_Event e;
     bool running=true;
-    tImage img(255,0,0);
+    tImage img(74, 7, 66);
+    tImage x[5];
+    for (int i=0;i<5;i++){
+        x[i].set("assets/red-x.png",false);
+    }
+    tImage o[4];
+    for (int i=0;i<4;i++){
+        o[i].set("assets/blue-circle.png",false);
+    }
     tFont f("assets/font.ttf");
-    tText text(f,"Hello World");
+    int w=64,gap=24;
 
     SDL_ShowWindow(window);
     while (running){
@@ -48,13 +56,43 @@ void tRun(){
                     break;
             }
         }
+        auto mouse=tMGetRect();
 
         if (tKIsPr(SDLK_ESCAPE)){
             running = false;
         }
+        if (mouse.x < 3*(w+gap) && mouse.y < 3*(w+gap)){
+            if (tMIsPr(1)){
+                x[0].autoset();
+                x[0].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                x[0].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;        
+            }
+        }
         SDL_RenderClear(renderer);
-        img.draw();
-        text.draw();
+        img.r.x=0;
+        for (int i=1;i<=2;i++){
+            img.r.h=4;
+            img.r.y=i*(w+gap);
+            img.r.w=(3*(w+gap));
+            img.draw();
+        }
+        img.r.y=0;
+        for (int i=1;i<=2;i++){
+            img.r.w=4;
+            img.r.x=i*(w+gap);
+            img.r.h=(3*(w+gap));
+            img.draw();
+        }
+        for (int i=0;i<5;i++){
+            if (!(x[i].r.w == 0)){
+                x[i].draw();
+            }
+        }
+        for (int i=0;i<4;i++){
+            if (!(o[i].r.w == 0)){
+                o[i].draw();
+            }
+        }
         SDL_RenderPresent(renderer);
 
         tKU();

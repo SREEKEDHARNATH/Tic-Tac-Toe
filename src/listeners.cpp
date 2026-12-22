@@ -89,3 +89,6 @@ void tMU(){
     scrlx=0;
     scrly=0;
 }
+SDL_Rect tMGetRect(){
+    return {x,y,1,1};
+}
