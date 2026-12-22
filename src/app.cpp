@@ -24,8 +24,6 @@ void tRun(){
     tImage img(255,0,0);
     tFont f("assets/font.ttf");
     tText text(f,"Hello World");
-    tMusic m("/home/sree/minecraft-songs/Favourite Songs/output.mp3");
-    m.play();
 
     SDL_ShowWindow(window);
     while (running){
