@@ -1,0 +1,388 @@
+#include "game.h"
+#include "listeners.h"
+
+game::game(tFont& f){
+    img.set(74, 7, 66);
+    for (int i=0;i<5;i++){
+        x[i].set("assets/red-x.png",false);
+    }
+            
+    for (int i=0;i<4;i++){
+        o[i].set("assets/blue-circle.png",false);
+    }
+            
+    for (auto& g : grid){
+        for (auto& gg : g){
+            gg=val;
+        }
+    }
+    pl1.set(f,"Player1 = X",{255,0,0,255});
+    pl2.set(f,"Player2 = O",{0,0,255,255});
+    turn.set(f,"Turn:- X",{255,0,0,255});
+    status.set(f, "Play");    
+
+    pl1.r.x=3*(w+gap)+50;
+    pl2.r.x=3*(w+gap)+50;
+    turn.r.x=3*(w+gap)+50;
+    status.r.x=3*(w+gap)+50;
+    
+    pl2.r.y=50;
+    turn.r.y=100;
+    status.r.y=150;
+
+    for (auto& c : counter){
+        c = 0;
+    }
+}
+
+void game::update(tFont& f){
+    auto mouse=tMGetRect();
+
+    if (mouse.x < 3*(w+gap) && mouse.y < 3*(w+gap)){
+        bool somewon=false;
+        for (int i=0;i<8;i++){
+            if (counter[i] == 3 || counter[i] == -3){
+                somewon=true;
+                break;
+            }
+        }
+        if (tMIsPr(1) && !somewon){
+            if (modex && xi < 5){
+                if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                    x[xi].autoset();
+                    x[xi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                    x[xi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
+                    xi++;
+
+                    grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
+                    modex = !modex;
+                            
+                    if (xi == 5){
+                        turn.set(f,"Turn:- ");
+                    }
+                    else {
+                        turn.set(f,"Turn:- O",{0,0,255,255});
+                    }
+                    auto mx=mouse.x/(w+gap);
+                    auto my=mouse.y/(w+gap);
+                            
+                    if ((mx+my) == 2){
+                        counter[0]+=vval;
+                    }
+                    if (my == 2){
+                        counter[1]+=vval;
+                    }
+                    if (my == 1){
+                        counter[2]+=vval;
+                    }
+                    if (my == 0){
+                        counter[3]+=vval;
+                    }
+                    if (mx == my){
+                        counter[4]+=vval;
+                    }
+                    if (mx == 0){
+                        counter[5]+=vval;
+                    }
+                    if (mx == 1){
+                        counter[6]+=vval;
+                    }
+                    if (mx == 2){
+                        counter[7]+=vval;
+                    }
+                }
+            }
+            else if (oi < 4){
+                if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                    o[oi].autoset();
+                    o[oi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                    o[oi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
+                    oi++;
+                    
+                    grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
+                    modex = !modex;
+                    turn.set(f,"Turn:- X",{255,0,0,255});
+
+                    auto mx=mouse.x/(w+gap);
+                    auto my=mouse.y/(w+gap);
+                    
+                    if ((mx+my) == 2){
+                        counter[0]-=vval;
+                    }
+                    if (my == 2){
+                        counter[1]-=vval;
+                    }
+                    if (my == 1){
+                        counter[2]-=vval;
+                    }
+                    if (my == 0){
+                        counter[3]-=vval;
+                    }
+                    if (mx == my){
+                        counter[4]-=vval;
+                    }
+                    if (mx == 0){
+                        counter[5]-=vval;
+                    }
+                    if (mx == 1){
+                        counter[6]-=vval;
+                    }
+                    if (mx == 2){
+                        counter[7]-=vval;
+                    }
+                }
+            }
+        }
+    }
+
+    if (firsttime){
+        for (int i=0;i<8;i++){
+            if (counter[i] == 3){
+                status.set(f,"X Won",{255,0,0,255});
+            }
+            if (counter[i] == -3){
+                status.set(f,"O Won",{0,0,255,255});
+            }
+        }
+        if (status.get().empty() || status.get() == " "){
+            if (xi == 5 && oi == 4){
+                status.set(f,"Tie");
+                firsttime=false;
+            }
+        }
+    }
+}
+
+void game::draw(){
+    if (firsttime){
+        for (int i=0;i<8;i++){
+            if (counter[i] == 3){
+                firsttime=false;
+                if (i == 0){
+                    for (auto& image : x){
+                        if (((image.r.x/(w+gap))+(image.r.y/(w+gap)))==2){
+                            auto r = image.r;
+                            image.set("assets/red-x-diag2.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 1){
+                    for (auto& image : x){
+                        if ((image.r.y/(w+gap))==2){
+                            auto r = image.r;
+                            image.set("assets/red-x-mid.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 2){
+                    for (auto& image : x){
+                        if ((image.r.y/(w+gap))==1){
+                            auto r = image.r;
+                            image.set("assets/red-x-mid.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 3){
+                    for (auto& image : x){
+                        if ((image.r.y/(w+gap))==0){
+                            auto r = image.r;
+                            image.set("assets/red-x-mid.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 4){
+                    for (auto& image : x){
+                        if (((image.r.x/(w+gap))==(image.r.y/(w+gap)))){
+                            auto r = image.r;
+                            image.set("assets/red-x-diag1.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 5){
+                    for (auto& image : x){
+                        if ((image.r.x/(w+gap))==0){
+                            auto r = image.r;
+                            image.set("assets/red-x-straight.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 6){
+                    for (auto& image : x){
+                        if ((image.r.x/(w+gap))==1){
+                            auto r = image.r;
+                            image.set("assets/red-x-straight.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 7){
+                    for (auto& image : x){
+                        if ((image.r.x/(w+gap))==2){
+                            auto r = image.r;
+                            image.set("assets/red-x-straight.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                break;
+            }
+            else if (counter[i] == -3){
+                firsttime=false;
+                if (i == 0){
+                    for (auto& image : o){
+                        if (((image.r.x/(w+gap))+(image.r.y/(w+gap)))==2){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-diag2.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 1){
+                    for (auto& image : o){
+                        if ((image.r.y/(w+gap))==2){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-mid.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 2){
+                    for (auto& image : o){
+                        if ((image.r.y/(w+gap))==1){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-mid.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 3){
+                    for (auto& image : o){
+                        if ((image.r.y/(w+gap))==0){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-mid.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 4){
+                    for (auto& image : o){
+                        if (((image.r.x/(w+gap))==(image.r.y/(w+gap)))){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-diag1.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 5){
+                    for (auto& image : o){
+                        if ((image.r.x/(w+gap))==0){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-straight.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 6){
+                    for (auto& image : o){
+                        if ((image.r.x/(w+gap))==1){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-straight.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                if (i == 7){
+                    for (auto& image : o){
+                        if ((image.r.x/(w+gap))==2){
+                            auto r = image.r;
+                            image.set("assets/blue-circle-straight.png");
+                            image.r=r;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+    for (int i=1;i<=2;i++){
+        img.r.h=4;
+        img.r.y=i*(w+gap);
+        img.r.w=(3*(w+gap));
+        img.draw();
+    }
+    img.r.y=0;
+
+    for (int i=1;i<=2;i++){
+        img.r.w=4;
+        img.r.x=i*(w+gap);
+        img.r.h=(3*(w+gap));
+        img.draw();
+    }
+    img.r.x=0;
+    
+    for (auto& xo : x){
+        if (!(xo.r.w == 0)){
+            xo.draw();
+        }
+    }
+    
+    for (auto& oo : o){
+        if (!(oo.r.w == 0)){
+            oo.draw();
+        }
+    }
+    
+    pl1.draw();
+    pl2.draw();
+    turn.draw();
+    status.draw();
+}
+
+bool game::hasfinished(){
+    return !firsttime;
+}
+void game::reset(tFont& f){
+    img.set(74, 7, 66);
+    for (int i=0;i<5;i++){
+        x[i].r={0,0,0,0};
+        x[i].set("assets/red-x.png",false);
+    }
+            
+    for (int i=0;i<4;i++){
+        o[i].r={0,0,0,0};
+        o[i].set("assets/blue-circle.png",false);
+    }
+            
+    for (auto& g : grid){
+        for (auto& gg : g){
+            gg=val;
+        }
+    }
+    pl1.set(f,"Player1 = X",{255,0,0,255});
+    pl2.set(f,"Player2 = O",{0,0,255,255});
+    turn.set(f,"Turn:- X",{255,0,0,255});
+    status.set(f, "Play");    
+
+    pl1.r.x=3*(w+gap)+50;
+    pl2.r.x=3*(w+gap)+50;
+    turn.r.x=3*(w+gap)+50;
+    status.r.x=3*(w+gap)+50;
+    
+    pl2.r.y=50;
+    turn.r.y=100;
+    status.r.y=150;
+
+    for (auto& c : counter){
+        c = 0;
+    }
+    firsttime=true;
+    xi=0;
+    oi=0;
+    modex=true;
+}
