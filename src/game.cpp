@@ -6,13 +6,15 @@
 
 game::game(tFont& f){
     reset(f);
-    win.set("assets/win.mp3");
-    tie.set("assets/tie.mp3");
-    click.set("assets/click.mp3");
-    reload.set("assets/reload.mp3");
-    bg.set("assets/bg.mp3");
-    bg.setVol(50);
-    bg.play();
+    if (sound){
+        win.set("assets/win.mp3");
+        tie.set("assets/tie.mp3");
+        click.set("assets/click.mp3");
+        reload.set("assets/reload.mp3");
+        bg.set("assets/bg.mp3");
+        bg.setVol(50);
+        bg.play();
+    }
 }
 
 void game::update(tFont& f){
@@ -418,8 +420,10 @@ void game::reset(tFont& f){
     }
     p1rem.set(f,std::format("{}s",maxtime).c_str(),{255,0,0,255});
     p2rem.set(f,std::format("{}s",maxtime).c_str(),{0,0,255,255});
+
     scores[0].set(f,std::format("P1: {}",pl1score).c_str(),{255,0,0,255});
     scores[1].set(f,std::format("P2: {}",pl2score).c_str(),{0,0,255,255});
+    
     vs.set(f,"vs");
     pl1.set(f,"Player1 = X",{255,0,0,255});
     pl2.set(f,"Player2 = O",{0,0,255,255});

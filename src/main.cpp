@@ -35,6 +35,16 @@ int main(int argc,char** argv){
                 }
             }
         }
+        else if (arg == "-sound="){
+            if (i+1 < argc){
+                if (std::string(argv[i+1]) == "on"){\
+                    sound=true;
+                }
+                else if (std::string(argv[i+1]) == "off"){
+                    sound=false;
+                }
+            }
+        }
     }
     tRun();
     tQuit();

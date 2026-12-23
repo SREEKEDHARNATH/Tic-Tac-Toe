@@ -160,7 +160,7 @@ void tSound::play(){
 }
 void tSound::setVol(int v){
     if (get().get()){
-        if (v >= 0 && v<= 100){
+        if (v >= 0 && v<= 128){
             vol=v;
             Mix_VolumeChunk(get().get(), vol);
         }
@@ -189,7 +189,7 @@ void tMusic::set(const char* name){
 }
 void tMusic::play(bool loops){
     if (get().get()){
-        Mix_PlayMusic(get().get(), loops);
+        Mix_PlayMusic(get().get(), (loops ? 999 : 0));
     }
 }
 void tMusic::pause(){
@@ -212,7 +212,7 @@ void tMusic::halt(){
     }
 }
 void tMusic::setVol(int v){
-    if (v >= 0 && v <= 100){
+    if (v >= 0 && v <= 128){
         vol=v;
         Mix_VolumeMusic(vol);
     }

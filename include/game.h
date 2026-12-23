@@ -3,6 +3,10 @@
 
 inline int scoreneeded=5,maxtime=30;
 inline Uint64 timeneeded=5000;
+inline bool sound=true;
+inline tMusic bg;
+inline tSound click;
+inline int pl1score=0,pl2score=0;
 
 class game{
     tImage img;
@@ -19,9 +23,7 @@ class game{
     tText scores[2];
     tText vs;
     bool firsttime=true;
-    int pl1score=0,pl2score=0;
-    tSound win,tie,click,reload;
-    tMusic bg;
+    tSound win,tie,reload;
     int p1remsec,p2remsec;
     tText p1rem,p2rem;
 
