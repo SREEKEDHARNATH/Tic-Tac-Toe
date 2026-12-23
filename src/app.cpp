@@ -11,6 +11,7 @@
 #include "listeners.h"
 #include <iostream>
 
+bool running=true;
 SDL_Window* window=NULL;
 SDL_Renderer* renderer=NULL;
 
@@ -22,7 +23,6 @@ void tRun(){
     }
 
     SDL_Event e;
-    bool running=true;
     tFont f("assets/font.ttf");
     game TicTacToe(f);
     Uint64 start=0;
@@ -54,16 +54,21 @@ void tRun(){
             running = false;
         }
         if (TicTacToe.hasfinished()){
-            if (tKIsPr(SDLK_r)){
-                TicTacToe.reset(f);
-                start=0;
+            if (timeneeded==5000){
+                if (tKIsPr(SDLK_r)){
+                    TicTacToe.reset(f);
+                    start=0;
+                }
+                if (!start){
+                    start=SDL_GetTicks64();
+                }
+                if ((SDL_GetTicks64()-start) > timeneeded){
+                    TicTacToe.reset(f);
+                    start=0;
+                }
             }
-            if (!start){
-                start=SDL_GetTicks64();
-            }
-            if ((SDL_GetTicks64()-start) > 5000){
+            else {
                 TicTacToe.reset(f);
-                start=0;
             }
         }
         TicTacToe.update(f);
@@ -128,4 +133,7 @@ int tGetW(){
 }
 int tGetH(){
     return 384;
+}
+void tClose(){
+    running=false;
 }

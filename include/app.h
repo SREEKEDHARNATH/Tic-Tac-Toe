@@ -8,3 +8,4 @@ SDL_Window* tGetWindow();
 SDL_Renderer* tGetRenderer();
 int tGetW();
 int tGetH();
+void tClose();

@@ -1,6 +1,9 @@
 #pragma once
 #include "api.h"
 
+inline int scoreneeded=5,maxtime=30;
+inline Uint64 timeneeded=5000;
+
 class game{
     tImage img;
     tImage x[5];
@@ -19,6 +22,8 @@ class game{
     int pl1score=0,pl2score=0;
     tSound win,tie,click,reload;
     tMusic bg;
+    int p1remsec,p2remsec;
+    tText p1rem,p2rem;
 
     const int val=0;
     const int vval=1;

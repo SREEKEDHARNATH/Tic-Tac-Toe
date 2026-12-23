@@ -1,4 +1,6 @@
 #include "game.h"
+#include "SDL_timer.h"
+#include "app.h"
 #include "listeners.h"
 #include <format>
 
@@ -14,9 +16,23 @@ game::game(tFont& f){
 }
 
 void game::update(tFont& f){
-    auto mouse=tMGetRect();
-
-    if (mouse.x < 3*(w+gap) && mouse.y < 3*(w+gap)){
+    if (pl1score == scoreneeded){
+        status.set(f,"X Won bye",{255,0,0,255});
+        static Uint64 start=SDL_GetTicks64();
+        if ((SDL_GetTicks64()-start) > 3000){
+            tClose();
+        }
+    }
+    else if (pl2score == scoreneeded){
+        status.set(f,"O Won bye",{0,0,255,255});
+        static Uint64 start=SDL_GetTicks64();
+        if ((SDL_GetTicks64()-start) > 3000){
+            tClose();
+        }
+    }
+    else {
+        auto mouse=tMGetRect();
+    
         bool somewon=false;
         for (int i=0;i<8;i++){
             if (counter[i] == 3 || counter[i] == -3){
@@ -24,119 +40,162 @@ void game::update(tFont& f){
                 break;
             }
         }
-        if (tMIsPr(1) && !somewon){
-            if (modex && xi < 5){
-                if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
-                    click.play();
-                    x[xi].autoset();
-                    x[xi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
-                    x[xi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
-                    xi++;
-
-                    grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
-                    modex = !modex;
-                            
-                    if (xi == 5){
-                        turn.set(f,"Turn:- ");
-                    }
-                    else {
-                        turn.set(f,"Turn:- O",{0,0,255,255});
-                    }
-                    auto mx=mouse.x/(w+gap);
-                    auto my=mouse.y/(w+gap);
-                            
-                    if ((mx+my) == 2){
-                        counter[0]+=vval;
-                    }
-                    if (my == 2){
-                        counter[1]+=vval;
-                    }
-                    if (my == 1){
-                        counter[2]+=vval;
-                    }
-                    if (my == 0){
-                        counter[3]+=vval;
-                    }
-                    if (mx == my){
-                        counter[4]+=vval;
-                    }
-                    if (mx == 0){
-                        counter[5]+=vval;
-                    }
-                    if (mx == 1){
-                        counter[6]+=vval;
-                    }
-                    if (mx == 2){
-                        counter[7]+=vval;
-                    }
-                }
-            }
-            else if (oi < 4){
-                if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
-                    click.play();
-                    o[oi].autoset();
-                    o[oi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
-                    o[oi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
-                    oi++;
-                    
-                    grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
-                    modex = !modex;
-                    turn.set(f,"Turn:- X",{255,0,0,255});
-
-                    auto mx=mouse.x/(w+gap);
-                    auto my=mouse.y/(w+gap);
-                    
-                    if ((mx+my) == 2){
-                        counter[0]-=vval;
-                    }
-                    if (my == 2){
-                        counter[1]-=vval;
-                    }
-                    if (my == 1){
-                        counter[2]-=vval;
-                    }
-                    if (my == 0){
-                        counter[3]-=vval;
-                    }
-                    if (mx == my){
-                        counter[4]-=vval;
-                    }
-                    if (mx == 0){
-                        counter[5]-=vval;
-                    }
-                    if (mx == 1){
-                        counter[6]-=vval;
-                    }
-                    if (mx == 2){
-                        counter[7]-=vval;
-                    }
-                }
-            }
-        }
-    }
-
-    if (firsttime){
-        bool won=false;
-        for (int i=0;i<8;i++){
-            if (counter[i] == 3){
-                status.set(f,"X Won",{255,0,0,255});
+        if (!somewon && firsttime){
+            if (p2remsec < 1){
+                status.set(f,"X Won on time",{255,0,0,255});
                 pl1score++;
                 win.play();
-                won=true;
+                status.r.x=3*(w+gap)+20;
+                firsttime=false;
             }
-            if (counter[i] == -3){
+            else if (p1remsec < 1){
+                status.set(f,"O Won on time",{0,0,255,255});
                 pl2score++;
-                status.set(f,"O Won",{0,0,255,255});
                 win.play();
-                won=true;
+                status.r.x=3*(w+gap)+20;
+                firsttime=false;
             }
         }
-        if ((status.get().empty() || status.get() == " ") && !won){
-            if (xi == 5 && oi == 4){
-                status.set(f,"Tie");
-                firsttime=false;
-                tie.play();
+        if (mouse.x < 3*(w+gap) && mouse.y < 3*(w+gap) && firsttime){
+            if (tMIsPr(1) && !somewon){
+                if (modex && xi < 5){
+                    if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                        click.play();
+                        x[xi].autoset();
+                        x[xi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                        x[xi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
+                        xi++;
+    
+                        grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
+                        modex = !modex;
+                                
+                        if (xi == 5){
+                            turn.set(f,"Turn:- ");
+                        }
+                        else {
+                            turn.set(f,"Turn:- O",{0,0,255,255});
+                        }
+                        auto mx=mouse.x/(w+gap);
+                        auto my=mouse.y/(w+gap);
+                                
+                        if ((mx+my) == 2){
+                            counter[0]+=vval;
+                        }
+                        if (my == 2){
+                            counter[1]+=vval;
+                        }
+                        if (my == 1){
+                            counter[2]+=vval;
+                        }
+                        if (my == 0){
+                            counter[3]+=vval;
+                        }
+                        if (mx == my){
+                            counter[4]+=vval;
+                        }
+                        if (mx == 0){
+                            counter[5]+=vval;
+                        }
+                        if (mx == 1){
+                            counter[6]+=vval;
+                        }
+                        if (mx == 2){
+                            counter[7]+=vval;
+                        }
+                    }
+                }
+                else if (oi < 4){
+                    if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                        click.play();
+                        o[oi].autoset();
+                        o[oi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
+                        o[oi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
+                        oi++;
+                        
+                        grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]=vval;
+                        modex = !modex;
+                        turn.set(f,"Turn:- X",{255,0,0,255});
+    
+                        auto mx=mouse.x/(w+gap);
+                        auto my=mouse.y/(w+gap);
+                        
+                        if ((mx+my) == 2){
+                            counter[0]-=vval;
+                        }
+                        if (my == 2){
+                            counter[1]-=vval;
+                        }
+                        if (my == 1){
+                            counter[2]-=vval;
+                        }
+                        if (my == 0){
+                            counter[3]-=vval;
+                        }
+                        if (mx == my){
+                            counter[4]-=vval;
+                        }
+                        if (mx == 0){
+                            counter[5]-=vval;
+                        }
+                        if (mx == 1){
+                            counter[6]-=vval;
+                        }
+                        if (mx == 2){
+                            counter[7]-=vval;
+                        }
+                    }
+                }
             }
+        }
+    
+        if (firsttime){
+            bool won=false;
+            for (int i=0;i<8;i++){
+                if (counter[i] == 3){
+                    status.set(f,"X Won",{255,0,0,255});
+                    pl1score++;
+                    win.play();
+                    won=true;
+                }
+                if (counter[i] == -3){
+                    pl2score++;
+                    status.set(f,"O Won",{0,0,255,255});
+                    win.play();
+                    won=true;
+                }
+            }
+            if ((status.get().empty() || status.get() == " ") && !won){
+                if (xi == 5 && oi == 4){
+                    status.set(f,"Tie");
+                    firsttime=false;
+                    tie.play();
+                }
+            }
+        }
+    
+        static Uint64 p1start=SDL_GetTicks64();
+        static Uint64 p2start=SDL_GetTicks64();
+        if (firsttime){
+            if (modex){
+                p2start=SDL_GetTicks64();
+                if ((SDL_GetTicks64()-p1start) > 1000){
+                    p1start=SDL_GetTicks64();
+                    p1remsec--;
+                    p1rem.set(f,std::format("{}s",p1remsec).c_str(),{255,0,0,255});
+                }
+            }
+            else {
+                p1start=SDL_GetTicks64();
+                if ((SDL_GetTicks64()-p2start) > 1000){
+                    p2start=SDL_GetTicks64();
+                    p2remsec--;
+                    p2rem.set(f,std::format("{}s",p2remsec).c_str(),{0,0,255,255});
+                }
+            }
+        }
+        else {
+            p1start=SDL_GetTicks64();
+            p2start=SDL_GetTicks64();
         }
     }
 }
@@ -326,6 +385,8 @@ void game::draw(){
         }
     }
     
+    p1rem.draw();
+    p2rem.draw();
     vs.draw();
     scores[0].draw();
     scores[1].draw();
@@ -355,6 +416,8 @@ void game::reset(tFont& f){
             gg=val;
         }
     }
+    p1rem.set(f,std::format("{}s",maxtime).c_str(),{255,0,0,255});
+    p2rem.set(f,std::format("{}s",maxtime).c_str(),{0,0,255,255});
     scores[0].set(f,std::format("P1: {}",pl1score).c_str(),{255,0,0,255});
     scores[1].set(f,std::format("P2: {}",pl2score).c_str(),{0,0,255,255});
     vs.set(f,"vs");
@@ -367,10 +430,16 @@ void game::reset(tFont& f){
     vs.r.x=scores[0].r.x+scores[0].r.w+10;
     scores[1].r.x=vs.r.x+vs.r.w+10;
     
+    p1rem.r.x=50;
+    p2rem.r.x=3*(w+gap)+50;
+
     pl1.r.x=3*(w+gap)+50;
     pl2.r.x=3*(w+gap)+50;
     turn.r.x=3*(w+gap)+50;
     status.r.x=3*(w+gap)+50;
+    
+    p1rem.r.y=325;
+    p2rem.r.y=325;
     
     pl1.r.y=50;
     pl2.r.y=100;
@@ -384,5 +453,9 @@ void game::reset(tFont& f){
     xi=0;
     oi=0;
     modex=true;
+
+    p1remsec=maxtime;
+    p2remsec=maxtime;
+    
     reload.play();
 }
