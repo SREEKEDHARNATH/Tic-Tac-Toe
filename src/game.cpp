@@ -1,38 +1,16 @@
 #include "game.h"
 #include "listeners.h"
+#include <format>
 
 game::game(tFont& f){
-    img.set(74, 7, 66);
-    for (int i=0;i<5;i++){
-        x[i].set("assets/red-x.png",false);
-    }
-            
-    for (int i=0;i<4;i++){
-        o[i].set("assets/blue-circle.png",false);
-    }
-            
-    for (auto& g : grid){
-        for (auto& gg : g){
-            gg=val;
-        }
-    }
-    pl1.set(f,"Player1 = X",{255,0,0,255});
-    pl2.set(f,"Player2 = O",{0,0,255,255});
-    turn.set(f,"Turn:- X",{255,0,0,255});
-    status.set(f, "Play");    
-
-    pl1.r.x=3*(w+gap)+50;
-    pl2.r.x=3*(w+gap)+50;
-    turn.r.x=3*(w+gap)+50;
-    status.r.x=3*(w+gap)+50;
-    
-    pl2.r.y=50;
-    turn.r.y=100;
-    status.r.y=150;
-
-    for (auto& c : counter){
-        c = 0;
-    }
+    reset(f);
+    win.set("assets/win.mp3");
+    tie.set("assets/tie.mp3");
+    click.set("assets/click.mp3");
+    reload.set("assets/reload.mp3");
+    bg.set("assets/bg.mp3");
+    bg.setVol(50);
+    bg.play();
 }
 
 void game::update(tFont& f){
@@ -49,6 +27,7 @@ void game::update(tFont& f){
         if (tMIsPr(1) && !somewon){
             if (modex && xi < 5){
                 if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                    click.play();
                     x[xi].autoset();
                     x[xi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
                     x[xi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
@@ -94,6 +73,7 @@ void game::update(tFont& f){
             }
             else if (oi < 4){
                 if (!grid[(mouse.x/(w+gap))][(mouse.y/(w+gap))]){
+                    click.play();
                     o[oi].autoset();
                     o[oi].r.x=((mouse.x/(w+gap)) * (w+gap))+gap/2;
                     o[oi].r.y=((mouse.y/(w+gap)) * (w+gap))+gap/2;
@@ -136,18 +116,26 @@ void game::update(tFont& f){
     }
 
     if (firsttime){
+        bool won=false;
         for (int i=0;i<8;i++){
             if (counter[i] == 3){
                 status.set(f,"X Won",{255,0,0,255});
+                pl1score++;
+                win.play();
+                won=true;
             }
             if (counter[i] == -3){
+                pl2score++;
                 status.set(f,"O Won",{0,0,255,255});
+                win.play();
+                won=true;
             }
         }
-        if (status.get().empty() || status.get() == " "){
+        if ((status.get().empty() || status.get() == " ") && !won){
             if (xi == 5 && oi == 4){
                 status.set(f,"Tie");
                 firsttime=false;
+                tie.play();
             }
         }
     }
@@ -338,6 +326,9 @@ void game::draw(){
         }
     }
     
+    vs.draw();
+    scores[0].draw();
+    scores[1].draw();
     pl1.draw();
     pl2.draw();
     turn.draw();
@@ -364,19 +355,27 @@ void game::reset(tFont& f){
             gg=val;
         }
     }
+    scores[0].set(f,std::format("P1: {}",pl1score).c_str(),{255,0,0,255});
+    scores[1].set(f,std::format("P2: {}",pl2score).c_str(),{0,0,255,255});
+    vs.set(f,"vs");
     pl1.set(f,"Player1 = X",{255,0,0,255});
     pl2.set(f,"Player2 = O",{0,0,255,255});
     turn.set(f,"Turn:- X",{255,0,0,255});
     status.set(f, "Play");    
 
+    scores[0].r.x=3*(w+gap)+50;
+    vs.r.x=scores[0].r.x+scores[0].r.w+10;
+    scores[1].r.x=vs.r.x+vs.r.w+10;
+    
     pl1.r.x=3*(w+gap)+50;
     pl2.r.x=3*(w+gap)+50;
     turn.r.x=3*(w+gap)+50;
     status.r.x=3*(w+gap)+50;
     
-    pl2.r.y=50;
-    turn.r.y=100;
-    status.r.y=150;
+    pl1.r.y=50;
+    pl2.r.y=100;
+    turn.r.y=150;
+    status.r.y=200;
 
     for (auto& c : counter){
         c = 0;
@@ -385,4 +384,5 @@ void game::reset(tFont& f){
     xi=0;
     oi=0;
     modex=true;
+    reload.play();
 }

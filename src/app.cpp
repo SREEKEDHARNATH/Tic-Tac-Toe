@@ -54,6 +54,10 @@ void tRun(){
             running = false;
         }
         if (TicTacToe.hasfinished()){
+            if (tKIsPr(SDLK_r)){
+                TicTacToe.reset(f);
+                start=0;
+            }
             if (!start){
                 start=SDL_GetTicks64();
             }
